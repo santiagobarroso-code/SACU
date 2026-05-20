@@ -1,0 +1,41 @@
+# Android
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Firebase — Android
+app/google-services.json
+
+# Firebase — Panel cocina
+panel-cocina/serviceAccountKey.json
+panel-cocina/__pycache__/
+panel-cocina/*.pyc
+serviceAccountKey.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.py[cod]
+
+# Entornos virtuales
+venv/
+ENV/
+env/
+
+# IDEs
+.idea/
+.vscode/
