@@ -1,178 +1,40 @@
-# SACU: Sistema de Automatización de Cafetería Universitaria
+# SACU · University Cafeteria Automation System
 
-> Digitalización de pedidos y pagos para la cafetería de la UDLAP. Reduce tiempos de espera, elimina filas y automatiza el proceso de cobro mediante una app móvil Android conectada a Firebase en tiempo real.
+**English** · [Español](README.es.md) · [📄 View technical documentation](docs/DOCUMENTATION.md)
 
----
+SACU is an ordering system for the UDLAP cafeteria. Students order and pay from an Android app, get a turn number and see the wait time; the kitchen receives orders in real time on a desktop panel.
 
-## Demo
+Academic team project for the Systems Design and Management course, UDLAP (January – April 2026).
 
-| Login | Home | Carrito | Panel Cocina |
-|-------|------|---------|--------------|
-| Autenticación con matrícula UDLAP | Menú en tiempo real + fila virtual | Selección de productos | Panel de gestión de pedidos |
+![Sign in, menu, cart and order summary](docs/screenshots/01.webp)
 
----
+![Processed payment, notifications, order detail and payment methods](docs/screenshots/02.webp)
 
-## Descripción del Proyecto
+## Tech stack
 
-SACU es un sistema de automatización para la cafetería universitaria de la UDLAP compuesto por dos módulos:
+**App:** Kotlin · Firebase Authentication · Cloud Firestore · local notifications
+**Kitchen panel:** Python · CustomTkinter · firebase-admin
 
-- **App móvil Android** — permite a estudiantes, profesores y personal administrativo consultar el menú, realizar pedidos y pagar desde su celular sin hacer fila.
-- **Panel de cocina (Desktop)** — aplicación Python que muestra los pedidos entrantes en tiempo real, permite al personal marcar pedidos como listos y gestionar el menú.
+## How to run it
 
-Ambos módulos están conectados a **Firebase** como backend en la nube, lo que garantiza sincronización en tiempo real sin necesidad de un servidor propio.
+1. Create a Firebase project with **Authentication** (email/password) and **Cloud Firestore**.
+2. **App:** register the app with the package `com.example.sacu`, put your `google-services.json` in `app/` and run it from Android Studio.
+3. **Panel:** download the service account key as `panel-cocina/serviceAccountKey.json` and run:
 
----
+   ```bash
+   cd panel-cocina
+   python -m pip install -r requirements.txt
+   python main.py
+   ```
 
-## Arquitectura
+The test data (student IDs, products and cards) is in the [technical documentation](docs/DOCUMENTATION.md).
 
-```
-App Android (Kotlin)
-       ↕
-Firebase Auth + Firestore + Functions
-       ↕
-Mercado Pago API (pasarela de pagos)
-       ↕
-Panel de Cocina (Python + CustomTkinter)
-```
+## Team
 
----
+Team project. Original repository: [KD08GG/SACU](https://github.com/KD08GG/SACU).
 
-## Stack Tecnológico
-
-### App Móvil
-| Tecnología | Uso |
-|-----------|-----|
-| Kotlin | Lenguaje principal |
-| Android Studio | Entorno de desarrollo |
-| Firebase Auth | Autenticación con matrícula |
-| Cloud Firestore | Base de datos en tiempo real |
-| Firebase Functions | Lógica de negocio y webhooks |
-| Mercado Pago API | Pasarela de pagos |
-
-### Panel de Cocina
-| Tecnología | Uso |
-|-----------|-----|
-| Python 3.12 | Lenguaje principal |
-| CustomTkinter | Interfaz gráfica |
-| firebase-admin SDK | Conexión a Firestore |
+- **Santiago Barroso:** Android app frontend, Firebase integration and screen testing. · [Portfolio](https://santiagobarroso-code.github.io/projects/sacu)
 
 ---
 
-## Estructura del Proyecto
-
-```
-SACU/
-├── app/                          # App móvil Android
-│   └── src/main/java/com/example/sacu/
-│       ├── model/                # Data classes (Producto, Pedido, Usuario...)
-│       ├── repository/           # FirestoreRepository — operaciones con BD
-│       ├── adapter/              # RecyclerView adapters
-│       ├── MainActivity.kt       # Login
-│       ├── Home.kt               # Menú principal + fila virtual
-│       ├── Carrito.kt            # Carrito de compras
-│       ├── Notificaciones.kt     # Alertas en tiempo real
-│       └── Perfil.kt             # Perfil del usuario
-│
-├── panel-cocina/                 # Panel de gestión (Python)
-│   ├── main.py                   # Aplicación principal
-│   └── requirements.txt          # Dependencias
-│
-└── .gitignore
-```
-
----
-
-## Estructura de la Base de Datos (Firestore)
-
-```
-usuarios/
-  {uid}/
-    nombre, matricula, tipo, fecha_creacion
-
-usuarios_autorizados/
-  {matricula}/
-    nombre, tipo, activo
-
-productos/
-  {productoId}/
-    nombre, descripcion, precio, categoria, disponible
-
-pedidos/
-  {pedidoId}/
-    usuario_id, estado, total, numero_fila,
-    tiempo_estimado, fecha
-    └── items/ (subcolección)
-        cantidad, nombre, precio_unitario, producto_id
-
-transacciones/
-  {transaccionId}/
-    usuario_id, pedido_id, monto, estado,
-    mp_payment_id, fecha_creacion, fecha_confirmacion
-
-notificaciones/
-  {notifId}/
-    usuario_id, pedido_id, mensaje, leida, fecha
-```
-
----
-
-## Instalación y Configuración
-
-### App Android
-
-**1.** Clona el repositorio:
-```bash
-git clone https://github.com/KD08GG/SACU.git
-```
-
-**2.** Abre la carpeta `app/` en Android Studio.
-
-**3.** Descarga `google-services.json` desde Firebase Console → Configuración del proyecto → tu app Android y colócalo en `app/`.
-
-**4.** Sincroniza Gradle y corre la app.
-
----
-
-### Panel de Cocina
-
-**1.** Entra a la carpeta del panel:
-```bash
-cd panel-cocina
-```
-
-**2.** Instala las dependencias:
-```bash
-pip install customtkinter firebase-admin
-```
-
-**3.** Descarga tu `serviceAccountKey.json` desde Firebase Console → Configuración del proyecto → Cuentas de servicio → Generar nueva clave privada. Colócalo en `panel-cocina/`.
-
-**4.** Corre el panel:
-```bash
-python main.py
-```
-
----
-
-## Flujo del Sistema
-
-```
-1. Usuario abre la app e inicia sesión con su matrícula
-2. Consulta el menú cargado desde Firestore
-3. Agrega productos al carrito y confirma el pedido
-4. Firebase Function crea una transacción en estado PENDIENTE
-5. Usuario completa el pago en Mercado Pago
-6. Webhook confirma el pago → pedido pasa a PENDIENTE en cocina
-7. Panel de cocina recibe el pedido en tiempo real
-8. Personal marca el pedido como LISTO
-9. Firestore Listener notifica al usuario en la app al instante
-10. Usuario recoge su pedido
-```
-
----
-
-## Estados del Pedido
-
-```
-PENDIENTE → EN_PREPARACION → LISTO → ENTREGADO
-```
+© 2026 SACU team. All rights reserved. This code is shared only as a work sample.
